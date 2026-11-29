@@ -10,9 +10,9 @@ MoveIt 2로 경로를 계획해 큐브를 집어 옮기고, 강화학습팀과 �
 
 | 폴더 | 내용 |
 |---|---|
-| [dualarm_moveit_config/](dualarm_moveit_config/) | MoveIt 설정 (SRDF, 기구학, 컨트롤러 연결). 구현들이 함께 쓰는 공용 |
-| [scripts/](scripts/) | ROS 2 Humble 설치 스크립트. 공용 |
-| [damsssss/](damsssss/) | damsssss의 구현 (`pick_place_damsssss` 패키지) |
+| [dualarm_moveit_config/](dualarm_moveit_config/) | MoveIt 설정 (SRDF, 기구학, 컨트롤러 연결) |
+| [scripts/](scripts/) | ROS 2 Humble 설치 스크립트 |
+| [dualarm_pick_place/](dualarm_pick_place/) | pick & place 구현과 성공률 측정 |
 
 ## dualarm_moveit_config — MoveIt 설정
 
@@ -33,7 +33,7 @@ ros2 launch dualarm_description gazebo.launch.py          # 터미널 1
 ros2 launch dualarm_moveit_config move_group.launch.py    # 터미널 2
 ```
 
-자기 코드에서 MoveIt에 요청할 때 쓰는 이름은 다음과 같습니다.
+코드에서 MoveIt에 요청할 때 쓰는 이름은 다음과 같습니다.
 
 - 계획 그룹: `left_panda_arm`, `right_panda_arm`
 - 팔 끝 링크: `left_panda_link8`, `right_panda_link8`
@@ -48,13 +48,11 @@ ros2 launch dualarm_moveit_config move_group.launch.py    # 터미널 2
 - ROS 2 apt 저장소가 없으면 추가합니다. 이미 있으면 건드리지 않습니다.
 - ROS 2 Humble, MoveIt 2, Gazebo Fortress 연동(`ros_gz`, `gz_ros2_control`), `ros2_control`, Panda 모델 메시, `colcon`을 apt로 설치합니다.
 
-자기 구현에 apt 패키지가 더 필요하면 이 스크립트의 설치 목록에 추가합니다.
+apt 패키지가 더 필요하면 이 스크립트의 설치 목록에 추가합니다.
 
 ## 규칙
 
-- 각자 자기 폴더 안에서 자유롭게 작업합니다.
-- ROS 패키지 이름은 사람마다 달라야 합니다. 같은 이름의 패키지가 둘 있으면 `colcon build`가 실패합니다. `pick_place_<이름>` 형식으로 짓습니다.
-- `dualarm_moveit_config/`와 [common/](../common/)은 여러 사람이 함께 쓰므로, 바꿀 때는 PR로 확인을 받습니다.
+- [common/](../common/)은 강화학습팀도 함께 쓰므로, 바꿀 때는 PR로 확인을 받습니다.
 
 ## 설치와 빌드
 
@@ -67,10 +65,10 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-실행 방법은 각자 폴더의 README에 있습니다.
+실행 방법은 [dualarm_pick_place/README.md](dualarm_pick_place/README.md)에 있습니다.
 
 ## 결과
 
-| 구현 | Case 1 | Case 2 | 비고 |
-|---|---|---|---|
-| [damsssss](damsssss/README.md) | 9/10 | 9/10 | 오른팔, GUI 없이 실행, 2026-11-19 |
+| Case 1 | Case 2 | 비고 |
+|---|---|---|
+| 9/10 | 9/10 | 오른팔, GUI 없이 실행, 2026-11-19 |

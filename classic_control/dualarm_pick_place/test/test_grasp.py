@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from pick_place_damsssss.geometry import (
+from dualarm_pick_place.geometry import (
     Pose,
     box_face_yaw,
     box_tilt,
@@ -9,7 +9,7 @@ from pick_place_damsssss.geometry import (
     quat_multiply,
     rotate_vector,
 )
-from pick_place_damsssss.grasp import (
+from dualarm_pick_place.grasp import (
     TCP_OFFSET,
     GraspError,
     choose_grasp_yaw,

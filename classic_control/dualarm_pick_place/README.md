@@ -1,4 +1,4 @@
-# damsssss의 pick & place 구현
+# dualarm_pick_place — pick & place 구현
 
 물체 위치를 받아서 → 한 팔로 집어서 → 지정 위치에 내려놓고, 성공률을 측정합니다.
 
@@ -9,7 +9,7 @@
 
 물체, Case 1·2, 성공 판정은 강화학습팀과 공통이며 [저장소 README](../../README.md#비교-조건)에 있습니다.
 
-코드에서 쓰는 수치는 [scene.py](pick_place_damsssss/pick_place_damsssss/scene.py) 한 곳에 있습니다.
+코드에서 쓰는 수치는 [scene.py](dualarm_pick_place/scene.py) 한 곳에 있습니다.
 
 ## 현재 상태
 
@@ -46,7 +46,7 @@ source /opt/ros/humble/setup.bash
 cd ~/ambidextrous        # 저장소를 받은 위치
 colcon build --symlink-install
 source install/setup.bash
-colcon test --packages-select pick_place_damsssss && colcon test-result --verbose
+colcon test --packages-select dualarm_pick_place && colcon test-result --verbose
 ```
 
 ## 실행 — 단계별로 확인
@@ -54,10 +54,10 @@ colcon test --packages-select pick_place_damsssss && colcon test-result --verbos
 | 단계 | 명령 | 확인할 것 |
 |---|---|---|
 | 1. Gazebo에 로봇 띄우기 | `ros2 launch dualarm_description gazebo.launch.py` | 양팔이 ready 자세로 서 있고, `ros2 control list_controllers`에 5개가 `active` |
-| 2. MoveIt | `ros2 launch pick_place_damsssss sim.launch.py rviz:=true` | RViz에 MotionPlanning 디스플레이 추가 후 `right_panda_arm` 계획·실행 |
-| 3–5. 한 번 집어 옮기기 | `ros2 run pick_place_damsssss pick_place` | 로그에 `SUCCESS` |
-| 6. Case 1 | `ros2 run pick_place_damsssss evaluate --ros-args -p case:=1 -p trials:=10` | 요약 줄과 `results/case1_*.csv` |
-| 6. Case 2 | `ros2 run pick_place_damsssss evaluate --ros-args -p case:=2 -p trials:=10` | `8/10` 이상이면 `PASS` |
+| 2. MoveIt | `ros2 launch dualarm_pick_place sim.launch.py rviz:=true` | RViz에 MotionPlanning 디스플레이 추가 후 `right_panda_arm` 계획·실행 |
+| 3–5. 한 번 집어 옮기기 | `ros2 run dualarm_pick_place pick_place` | 로그에 `SUCCESS` |
+| 6. Case 1 | `ros2 run dualarm_pick_place evaluate --ros-args -p case:=1 -p trials:=10` | 요약 줄과 `results/case1_*.csv` |
+| 6. Case 2 | `ros2 run dualarm_pick_place evaluate --ros-args -p case:=2 -p trials:=10` | `8/10` 이상이면 `PASS` |
 
 3–6단계는 `sim.launch.py`가 켜진 상태에서 다른 터미널로 실행합니다. GUI 없이 돌리려면 `headless:=true`.
 
@@ -74,7 +74,7 @@ common/
   dualarm_description/     로봇 모델(xacro), Gazebo 월드, ros2_control 컨트롤러   ← 1단계
 classic_control/
   dualarm_moveit_config/   SRDF, 기구학, 컨트롤러 연결, move_group launch          ← 2단계
-  damsssss/pick_place_damsssss/
+  dualarm_pick_place/
     object_pose.py         물체 위치 받기 (카메라로 바꿀 때 여기만 교체)
     grasp.py               잡는 자세 계산 (위에서 아래로 집기)                     ← 4단계
     gripper.py             그리퍼 열기/닫기                                        ← 3단계
@@ -95,14 +95,14 @@ classic_control/
 | 큐브가 미끄러지거나 튕김 | [panda_arm.xacro](../../common/dualarm_description/urdf/panda_arm.xacro) 맨 위 `finger_effort`(쥐는 힘), `finger_mu`(마찰) / 월드 파일의 큐브 `mu` |
 | 팔이 명령을 늦게 따라감 | launch 인자 `position_gain:=0.3` (기본 0.1) |
 | 실행 중 시간 초과로 중단 | [moveit_controllers.yaml](../dualarm_moveit_config/config/moveit_controllers.yaml)의 `allowed_execution_duration_scaling` |
-| 계획 실패가 잦음 | [moveit_client.py](pick_place_damsssss/pick_place_damsssss/moveit_client.py)의 `allowed_planning_time`, `num_planning_attempts` |
-| 움직임이 너무 빠름/느림 | [moveit_client.py](pick_place_damsssss/pick_place_damsssss/moveit_client.py) 맨 위 `FREE_SPEED`, `LINEAR_SPEED` |
+| 계획 실패가 잦음 | [moveit_client.py](dualarm_pick_place/moveit_client.py)의 `allowed_planning_time`, `num_planning_attempts` |
+| 움직임이 너무 빠름/느림 | [moveit_client.py](dualarm_pick_place/moveit_client.py) 맨 위 `FREE_SPEED`, `LINEAR_SPEED` |
 
 실패한 시행은 CSV의 `failed_stage` 열에 어느 단계에서 멈췄는지 남습니다.
 
 ## 설계 메모
 
-- **위치 받기 분리**: 큐브 위치는 [object_pose.py](pick_place_damsssss/pick_place_damsssss/object_pose.py)의 `SimObjectPoseSource`에서만 받습니다. 지금은 Gazebo의 실제 큐브 자세이고, 카메라를 쓸 때는 같은 메서드 두 개(`latest`, `wait_until_still`)를 가진 클래스를 만들어 [app.py](pick_place_damsssss/pick_place_damsssss/app.py)에서 바꿔 끼우면 됩니다.
+- **위치 받기 분리**: 큐브 위치는 [object_pose.py](dualarm_pick_place/object_pose.py)의 `SimObjectPoseSource`에서만 받습니다. 지금은 Gazebo의 실제 큐브 자세이고, 카메라를 쓸 때는 같은 메서드 두 개(`latest`, `wait_until_still`)를 가진 클래스를 만들어 [app.py](dualarm_pick_place/app.py)에서 바꿔 끼우면 됩니다.
 - **큐브는 MoveIt 충돌 장면에 넣지 않았습니다.** 테이블만 넣었습니다. 접근·들기·옮기기를 큐브 위쪽에서 직선으로 하기 때문에 지금은 필요 없지만, 장애물이 늘면 추가해야 합니다.
 - **쓰지 않는 팔**은 ready 자세로 가만히 있고, MoveIt이 팔끼리의 충돌을 검사합니다.
 - **성공 판정**은 시퀀스 완료 여부와 별개로 시뮬레이터의 최종 큐브 위치로 합니다.
@@ -111,5 +111,5 @@ classic_control/
 
 1. [dual_panda.urdf.xacro](../../common/dualarm_description/urdf/dual_panda.urdf.xacro)와 컨트롤러 YAML을 새 로봇으로 교체
 2. [dual_panda.srdf](../dualarm_moveit_config/config/dual_panda.srdf)를 MoveIt Setup Assistant로 다시 생성
-3. [scene.py](pick_place_damsssss/pick_place_damsssss/scene.py)의 그룹·링크·관절 이름과 [grasp.py](pick_place_damsssss/pick_place_damsssss/grasp.py)의 그리퍼 치수(`TCP_OFFSET` 등) 수정
+3. [scene.py](dualarm_pick_place/scene.py)의 그룹·링크·관절 이름과 [grasp.py](dualarm_pick_place/grasp.py)의 그리퍼 치수(`TCP_OFFSET` 등) 수정
 4. `colcon test`로 이름·수치 불일치 확인

@@ -2,9 +2,9 @@ import math
 import random
 import unittest
 
-from pick_place_damsssss import scene
-from pick_place_damsssss.geometry import Pose, quat_from_axis_angle
-from pick_place_damsssss.trials import check_placement, cube_start_pose, summarize
+from dualarm_pick_place import scene
+from dualarm_pick_place.geometry import Pose, quat_from_axis_angle
+from dualarm_pick_place.trials import check_placement, cube_start_pose, summarize
 
 RIGHT = scene.ArmScene('right')
 LEFT = scene.ArmScene('left')

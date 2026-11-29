@@ -9,10 +9,10 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from pick_place_damsssss import scene
-from pick_place_damsssss.grasp import FINGER_OPEN_POSITION, FLANGE_TO_HAND_YAW, TCP_OFFSET
+from dualarm_pick_place import scene
+from dualarm_pick_place.grasp import FINGER_OPEN_POSITION, FLANGE_TO_HAND_YAW, TCP_OFFSET
 
-REPO = Path(__file__).resolve().parents[4]
+REPO = Path(__file__).resolve().parents[3]
 DESCRIPTION = REPO / 'common' / 'dualarm_description'
 MOVEIT_CONFIG = REPO / 'classic_control' / 'dualarm_moveit_config'
 WORLD = DESCRIPTION / 'worlds' / 'pick_place.sdf'
@@ -119,8 +119,8 @@ class TestRobotModel(unittest.TestCase):
         Independent check that yaw 0 in grasp.py really is how the hand hangs in the
         ready pose, and that tcp_to_flange inverts the URDF's flange -> TCP chain.
         """
-        from pick_place_damsssss.geometry import Pose, quat_from_axis_angle, quat_multiply, rotate_vector
-        from pick_place_damsssss.grasp import tcp_to_flange, top_down_orientation
+        from dualarm_pick_place.geometry import Pose, quat_from_axis_angle, quat_multiply, rotate_vector
+        from dualarm_pick_place.grasp import tcp_to_flange, top_down_orientation
 
         def evaluate(text):
             return [eval(part.replace('${', '').replace('}', ''), {'pi': math.pi})   # noqa: S307

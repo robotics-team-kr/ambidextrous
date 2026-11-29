@@ -38,7 +38,7 @@ xacro common/dualarm_description/urdf/dual_panda.urdf.xacro > dual_panda.urdf
 
 ## 과제 조건
 
-좌표 기준은 로봇의 `world` 링크이고 단위는 미터입니다. 테이블과 큐브의 원본은 Gazebo 월드 파일 [pick_place.sdf](../common/dualarm_description/worlds/pick_place.sdf)이고, 시작 위치와 성공 판정의 원본은 고전제어 구현의 [scene.py](../classic_control/damsssss/pick_place_damsssss/pick_place_damsssss/scene.py)와 [trials.py](../classic_control/damsssss/pick_place_damsssss/pick_place_damsssss/trials.py)입니다. 아래는 거기서 옮겨 적은 값이고, 서로 다르면 원본이 맞습니다.
+좌표 기준은 로봇의 `world` 링크이고 단위는 미터입니다. 테이블과 큐브의 원본은 Gazebo 월드 파일 [pick_place.sdf](../common/dualarm_description/worlds/pick_place.sdf)이고, 시작 위치와 성공 판정의 원본은 고전제어 구현의 [scene.py](../classic_control/dualarm_pick_place/dualarm_pick_place/scene.py)와 [trials.py](../classic_control/dualarm_pick_place/dualarm_pick_place/trials.py)입니다. 아래는 거기서 옮겨 적은 값이고, 서로 다르면 원본이 맞습니다.
 
 | 항목 | 값 |
 |---|---|
