@@ -7,7 +7,7 @@
 
 ## 비교 조건
 
-물체, Case 1·2, 성공 판정은 다른 구현(son, 강화학습팀)과 공통이며 [저장소 README](../../README.md#비교-조건)에 있습니다.
+물체, Case 1·2, 성공 판정은 강화학습팀과 공통이며 [저장소 README](../../README.md#비교-조건)에 있습니다.
 
 코드에서 쓰는 수치는 [scene.py](pick_place_damsssss/pick_place_damsssss/scene.py) 한 곳에 있습니다.
 

@@ -1,6 +1,6 @@
 # 고전제어팀
 
-MoveIt 2로 경로를 계획해 큐브를 집어 옮깁니다. 같은 과제를 두 사람이 각자 구현하고, 같은 조건에서 성공률을 비교합니다.
+MoveIt 2로 경로를 계획해 큐브를 집어 옮기고, 강화학습팀과 같은 조건에서 성공률을 비교합니다.
 
 - 로봇: 공개 Panda 양팔 모델 (HW팀 스펙이 나오면 교체)
 - 환경: Ubuntu 22.04 + ROS 2 Humble + Gazebo Fortress + MoveIt 2
@@ -10,10 +10,9 @@ MoveIt 2로 경로를 계획해 큐브를 집어 옮깁니다. 같은 과제를 
 
 | 폴더 | 내용 |
 |---|---|
-| [dualarm_moveit_config/](dualarm_moveit_config/) | MoveIt 설정 (SRDF, 기구학, 컨트롤러 연결). 두 사람 공용 |
-| [scripts/](scripts/) | ROS 2 Humble 설치 스크립트. 두 사람 공용 |
+| [dualarm_moveit_config/](dualarm_moveit_config/) | MoveIt 설정 (SRDF, 기구학, 컨트롤러 연결). 구현들이 함께 쓰는 공용 |
+| [scripts/](scripts/) | ROS 2 Humble 설치 스크립트. 공용 |
 | [damsssss/](damsssss/) | damsssss의 구현 (`pick_place_damsssss` 패키지) |
-| [son/](son/) | son의 구현 (아직 비어 있음) |
 
 ## dualarm_moveit_config — MoveIt 설정
 
@@ -75,4 +74,3 @@ source install/setup.bash
 | 구현 | Case 1 | Case 2 | 비고 |
 |---|---|---|---|
 | [damsssss](damsssss/README.md) | 9/10 | 9/10 | 오른팔, GUI 없이 실행, 2026-11-19 |
-| [son](son/README.md) | — | — | |
