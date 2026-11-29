@@ -2,10 +2,7 @@
 
 ROS 노드를 하나 만들고, 필요한 부품(MoveIt, 그리퍼, 큐브 위치, 시뮬레이터)을 조립합니다.
 """
-import threading
-
 import rclpy
-from rclpy.executors import SingleThreadedExecutor
 
 from . import scene
 from .geometry import Pose
@@ -31,13 +28,7 @@ class App:
         self.objects = SimObjectPoseSource(self.node)   # 카메라를 쓰게 되면 이 줄만 바꿉니다
         self.sim = SimWorld(self.node)
         self.pick_place = PickPlace(self.arm, self.moveit, self.gripper, self.log)
-
-        # 배경 스레드에서 ROS 메시지를 계속 받습니다. 덕분에 메인 코드는
-        # "보내고 기다린다"를 순서대로 쓰기만 하면 됩니다.
-        self._executor = SingleThreadedExecutor()
-        self._executor.add_node(self.node)
-        self._spin_thread = threading.Thread(target=self._executor.spin, daemon=True)
-        self._spin_thread.start()
+        # 메시지는 각 부품이 기다리는 동안 노드를 spin 해서 받습니다 (ros_helpers.py 참고).
 
     def wait_until_ready(self):
         """MoveIt, 그리퍼, 시뮬레이터가 모두 켜질 때까지 기다립니다."""
@@ -51,8 +42,5 @@ class App:
         self.log.info('ready')
 
     def shutdown(self):
-        # 배경 스레드를 먼저 멈춘 뒤 노드를 없앱니다. 순서가 바뀌면 Humble 에서 프로그램이 죽습니다.
-        self._executor.shutdown(timeout_sec=1.0)
-        self._spin_thread.join(timeout=2.0)
         self.node.destroy_node()
         rclpy.try_shutdown()

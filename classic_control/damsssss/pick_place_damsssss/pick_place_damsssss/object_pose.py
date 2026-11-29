@@ -10,20 +10,21 @@ import time
 from geometry_msgs.msg import PoseStamped
 
 from . import scene
-from .ros_helpers import RosTimeout, from_pose_msg
+from .ros_helpers import RosTimeout, from_pose_msg, spin_sleep
 
 
 class SimObjectPoseSource:
     """시뮬레이터가 알려주는 큐브의 실제 자세."""
 
     def __init__(self, node, object_name=scene.CUBE_NAME):
+        self._node = node
         self._topic = f'/model/{object_name}/pose'
         self._pose = None    # 가장 최근에 받은 자세
         self._count = 0      # 지금까지 받은 메시지 수
         self._sub = node.create_subscription(PoseStamped, self._topic, self._on_pose, 10)
 
     def _on_pose(self, msg):
-        # 메시지가 올 때마다 배경 스레드가 이 함수를 부릅니다.
+        # 노드를 spin 하는 동안 메시지가 올 때마다 이 함수가 불립니다.
         self._pose = from_pose_msg(msg.pose)
         self._count += 1
 
@@ -38,7 +39,7 @@ class SimObjectPoseSource:
         while time.monotonic() < deadline:
             if self._count > count_before:
                 return self._pose
-            time.sleep(0.01)
+            spin_sleep(self._node, 0.01)
         raise RosTimeout(f'no object pose on {self._topic} (is the simulator running?)')
 
     def wait_until_still(self, timeout=10.0):
@@ -46,7 +47,7 @@ class SimObjectPoseSource:
         deadline = time.monotonic() + timeout
         previous = self.latest()
         while time.monotonic() < deadline:
-            time.sleep(0.5)
+            spin_sleep(self._node, 0.5)
             current = self.latest()
             # 0.5초 동안 1 mm 도 안 움직였으면 멈춘 것으로 봅니다.
             if math.dist(previous.position, current.position) < 0.001:

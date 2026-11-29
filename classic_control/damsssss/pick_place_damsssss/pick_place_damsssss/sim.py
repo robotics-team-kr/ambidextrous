@@ -13,6 +13,7 @@ from .ros_helpers import to_pose_msg, wait_for
 class SimWorld:
 
     def __init__(self, node):
+        self._node = node
         self._service = f'/world/{scene.GZ_WORLD_NAME}/set_pose'
         self._set_pose = node.create_client(SetEntityPose, self._service)
 
@@ -25,6 +26,6 @@ class SimWorld:
         request = SetEntityPose.Request()
         request.entity = Entity(name=name, type=Entity.MODEL)
         request.pose = to_pose_msg(pose)
-        response = wait_for(self._set_pose.call_async(request), 10.0, 'set_pose')
+        response = wait_for(self._node, self._set_pose.call_async(request), 10.0, 'set_pose')
         if not response.success:
             raise RuntimeError(f'Gazebo refused to move {name!r}')

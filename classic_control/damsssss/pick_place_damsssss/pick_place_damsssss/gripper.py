@@ -14,7 +14,7 @@ from sensor_msgs.msg import JointState
 from trajectory_msgs.msg import JointTrajectoryPoint
 
 from .grasp import FINGER_CLOSED_POSITION, FINGER_OPEN_POSITION
-from .ros_helpers import RosTimeout, call_action
+from .ros_helpers import RosTimeout, call_action, spin_sleep
 
 MOVE_TIME = 1          # 열거나 닫는 데 주는 시간 [s]
 SETTLE_TIME = 0.5      # 움직인 뒤 안정될 때까지 더 기다리는 시간 [s]
@@ -24,6 +24,7 @@ HOLDING_MIN = 0.005    # 손가락이 이보다 벌어져 있으면 뭔가 잡�
 class Gripper:
 
     def __init__(self, node, action_name, finger_joint):
+        self._node = node
         self._action_name = action_name
         self._finger_joint = finger_joint
         self._finger_position = None   # /joint_states 에서 읽은 손가락 위치
@@ -52,7 +53,7 @@ class Gripper:
         while self._finger_position is None:
             if time.monotonic() > deadline:
                 raise RosTimeout(f'no /joint_states value for {self._finger_joint}')
-            time.sleep(0.02)
+            spin_sleep(self._node, 0.02)
         return self._finger_position
 
     def is_holding(self):
@@ -64,5 +65,5 @@ class Gripper:
         goal.trajectory.joint_names = [self._finger_joint]
         goal.trajectory.points = [
             JointTrajectoryPoint(positions=[position], time_from_start=Duration(sec=MOVE_TIME))]
-        call_action(self._client, goal, MOVE_TIME + 10.0, 'gripper command')
-        time.sleep(SETTLE_TIME)
+        call_action(self._node, self._client, goal, MOVE_TIME + 10.0, 'gripper command')
+        spin_sleep(self._node, SETTLE_TIME)

@@ -37,6 +37,7 @@ class MotionError(RuntimeError):
 class MoveItClient:
 
     def __init__(self, node):
+        self._node = node
         # MoveIt 이 제공하는 창구 4개에 연결합니다.
         self._move_group = ActionClient(node, MoveGroup, '/move_action')                # 계획 + 실행
         self._execute = ActionClient(node, ExecuteTrajectory, '/execute_trajectory')    # 실행만
@@ -66,7 +67,7 @@ class MoveItClient:
         request = ApplyPlanningScene.Request()
         request.scene = PlanningScene(is_diff=True)   # is_diff: 기존 장면에 "추가"한다는 뜻
         request.scene.world.collision_objects = [box]
-        response = wait_for(self._apply_scene.call_async(request), 10.0, 'apply_planning_scene')
+        response = wait_for(self._node, self._apply_scene.call_async(request), 10.0, 'apply_planning_scene')
         if not response.success:
             raise MotionError(f'MoveIt refused to add collision object {name!r}')
 
@@ -116,7 +117,7 @@ class MoveItClient:
         goal.planning_options.planning_scene_diff.is_diff = True
         goal.planning_options.planning_scene_diff.robot_state.is_diff = True
 
-        status, result = call_action(self._move_group, goal, 120.0, what)
+        status, result = call_action(self._node, self._move_group, goal, 120.0, what)
         self._check(status, result.error_code, what)
 
     def move_linear(self, group, link, target):
@@ -134,7 +135,7 @@ class MoveItClient:
         request.avoid_collisions = True
         request.max_velocity_scaling_factor = LINEAR_SPEED
         request.max_acceleration_scaling_factor = LINEAR_SPEED
-        response = wait_for(self._cartesian.call_async(request), 30.0, 'compute_cartesian_path')
+        response = wait_for(self._node, self._cartesian.call_async(request), 30.0, 'compute_cartesian_path')
 
         if response.error_code.val != MoveItErrorCodes.SUCCESS:
             raise MotionError(f'{what}: planning failed (MoveIt error {response.error_code.val})')
@@ -146,7 +147,7 @@ class MoveItClient:
 
         # 2) 계산된 경로대로 움직입니다.
         goal = ExecuteTrajectory.Goal(trajectory=response.solution)
-        status, result = call_action(self._execute, goal, 120.0, what)
+        status, result = call_action(self._node, self._execute, goal, 120.0, what)
         self._check(status, result.error_code, what)
 
     def _check(self, status, error_code, what):
